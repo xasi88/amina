@@ -1,12 +1,14 @@
 // Хранение. Экраны знают только эти функции: общая база в России заменит один этот файл.
-import { primer } from './primer.js?v=4b0a98aa';
-import { iso } from './calc.js?v=4b0a98aa';
+import { primer } from './primer.js?v=b2d2a604';
+import { iso } from './calc.js?v=b2d2a604';
 
 const KEY = 'amina-data-1';
 let state = null;
 const subs = new Set();
 
 export const today = () => iso(new Date());
+// Время правки на этом устройстве, для истории изменений.
+export const now = () => { const d = new Date(); return `${iso(d)}T${d.toTimeString().slice(0, 5)}`; };
 export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
 const good = (s) => s && Array.isArray(s.deals) && Array.isArray(s.lists) && s.lists.length > 0 && Array.isArray(s.moves);
 

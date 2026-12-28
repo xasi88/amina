@@ -1,6 +1,6 @@
 // Ещё: таблица, примеры, версии.
-import { VERSIONS } from '../version.js?v=4b0a98aa';
-import { esc, ic } from '../ui.js?v=4b0a98aa';
+import { VERSIONS } from '../version.js?v=b2d2a604';
+import { esc, ic } from '../ui.js?v=b2d2a604';
 
 const ru = (d) => d.split('-').reverse().join('.');
 export const more = (state) => `<header class="bar"><a class="ib" href="#/" aria-label="Назад">${ic('back')}</a><h1>Ещё</h1></header><div class="sheet full narrow">

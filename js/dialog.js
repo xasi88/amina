@@ -1,5 +1,5 @@
 // Окна поверх экрана: ввод и подтверждение. Закрываются крестиком, кнопкой «Отмена» и клавишей Esc.
-import { ic } from './ui.js?v=4b0a98aa';
+import { ic } from './ui.js?v=b2d2a604';
 
 const box = document.createElement('dialog');
 let done = null;
@@ -8,11 +8,12 @@ const finish = (v) => { const d = done; done = null; if (box.open) box.close(); 
 box.addEventListener('close', () => { if (!box.open) finish(null); });
 box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-close]')) finish(null); });
 
-// check(values) возвращает текст ошибки или пусто. Ответ: значения полей или null.
-export function ask({ title, body = '', ok, danger = false, check = () => '' }) {
+// more: вторая красная кнопка, ответ { more: true }. check(values) возвращает текст ошибки или пусто. Ответ: значения полей или null.
+export function ask({ title, body = '', ok, danger = false, more = '', check = () => '' }) {
   finish(null);
-  box.innerHTML = `<form method="dialog"><div class="hd"><h2>${title}</h2><button type="button" class="ib" data-close aria-label="Закрыть">${ic('close')}</button></div>${body}<p class="err" role="alert"></p><button class="${danger ? 'main kill' : 'main'}" type="submit">${ok}</button><button type="button" class="plain" data-close>Отмена</button></form>`;
+  box.innerHTML = `<form method="dialog"><div class="hd"><h2>${title}</h2><button type="button" class="ib" data-close aria-label="Закрыть">${ic('close')}</button></div>${body}<p class="err" role="alert"></p><button class="${danger ? 'main kill' : 'main'}" type="submit">${ok}</button>${more ? `<button type="button" class="danger" data-more>${more}</button>` : ''}<button type="button" class="plain" data-close>Отмена</button></form>`;
   const f = box.querySelector('form');
+  if (more) f.querySelector('[data-more]').onclick = () => finish({ more: true });
   f.onsubmit = (e) => {
     e.preventDefault();
     const v = Object.fromEntries(new FormData(f));

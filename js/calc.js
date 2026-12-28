@@ -47,6 +47,9 @@ export function addMonths(date, n) {
   return iso(new Date(y, m - 1 + n, Math.min(d, last)));
 }
 
+// Срок месяца n: по графику или тот, на который договорились (ТЗ, Т-80).
+export const dueOf = (deal, n) => deal.dues?.[n] || addMonths(deal.date, n);
+
 export const daysBetween = (a, b) => {
   const t = (s) => { const [y, m, d] = s.split('-').map(Number); return Date.UTC(y, m - 1, d); };
   return Math.round((t(b) - t(a)) / 864e5);
@@ -61,7 +64,7 @@ export function monthlyOf(deal) {
 
 // График сделки (ТЗ, Т-25). state: paid, short, part, late, next, wait.
 // Деньги закрывают месяцы по порядку. Принёс меньше, и срок месяца прошёл: недостача (moved) уходит в общий остаток,
-// её ждём вместе с последним платежом. Просрочка: за месяц не принёс ничего (остаток прошлого платежа не в счёт).
+// её ждём вместе с последним платежом. from: какие платежи попали в месяц и сколько от каждого. Просрочка: за месяц не принёс ничего (остаток прошлого платежа не в счёт).
 export function schedule(deal, today) {
   const monthly = monthlyOf(deal);
   let rest = Math.max(0, deal.price - deal.down);
@@ -69,7 +72,7 @@ export function schedule(deal, today) {
   for (let n = 1; n <= deal.months; n++) {
     const sum = n === deal.months ? rest : Math.min(monthly, rest);
     rest -= sum;
-    rows.push({ n, due: addMonths(deal.date, n), sum, paid: 0, moved: 0, paidDate: null, own: false });
+    rows.push({ n, due: dueOf(deal, n), sum, paid: 0, moved: 0, paidDate: null, from: [], own: false });
   }
   const last = rows[rows.length - 1];
   const need = (r) => r.sum - r.paid - r.moved;
@@ -79,7 +82,7 @@ export function schedule(deal, today) {
   for (const p of pays) {
     settle(p.date);
     let have = p.sum;
-    const give = (r, max) => { const t = Math.min(have, max); if (t > 0) { r.paid += t; have -= t; r.paidDate = p.date; } return t; };
+    const give = (r, max) => { const t = Math.min(have, max); if (t > 0) { r.paid += t; have -= t; r.paidDate = p.date; const f = r.from.find((x) => x.id === p.id); if (f) f.sum += t; else r.from.push({ id: p.id, sum: t }); } return t; };
     const cover = () => { for (const r of rows) if (r.moved) r.moved -= give(r, r.moved); };
     const first = rows.find((r) => need(r) > 0);
     // Ровно недостача: человек её и вернул. Иначе сначала месяц по очереди и все наступившие, потом недостача, потом вперёд.

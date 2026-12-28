@@ -1,17 +1,19 @@
 // Запуск: какой экран открыт и что делают кнопки.
-import * as store from './store.js?v=4b0a98aa';
-import { status } from './calc.js?v=4b0a98aa';
-import { investor, KINDS } from './cash.js?v=4b0a98aa';
-import { sheets, workbook } from './xlsx.js?v=4b0a98aa';
-import { rub, num, digits, esc, field, MONEY, ic, nowSum } from './ui.js?v=4b0a98aa';
-import { ask, toast } from './dialog.js?v=4b0a98aa';
-import { home } from './screens/home.js?v=4b0a98aa';
-import { deals, rows } from './screens/deals.js?v=4b0a98aa';
-import { deal } from './screens/deal.js?v=4b0a98aa';
-import { cash } from './screens/cash.js?v=4b0a98aa';
-import { totalsScreen } from './screens/totals.js?v=4b0a98aa';
-import { more } from './screens/more.js?v=4b0a98aa';
-import * as F from './screens/form.js?v=4b0a98aa';
+import * as store from './store.js?v=b2d2a604';
+import { status, dueOf } from './calc.js?v=b2d2a604';
+import { investor, KINDS } from './cash.js?v=b2d2a604';
+import { sheets, workbook } from './xlsx.js?v=b2d2a604';
+import { rub, num, digits, esc, field, MONEY, ic, nowSum, dayY } from './ui.js?v=b2d2a604';
+import { ask, toast } from './dialog.js?v=b2d2a604';
+import { home } from './screens/home.js?v=b2d2a604';
+import { deals, rows } from './screens/deals.js?v=b2d2a604';
+import { deal } from './screens/deal.js?v=b2d2a604';
+import { month } from './screens/month.js?v=b2d2a604';
+import * as P from './pays.js?v=b2d2a604';
+import { cash } from './screens/cash.js?v=b2d2a604';
+import { totalsScreen } from './screens/totals.js?v=b2d2a604';
+import { more } from './screens/more.js?v=b2d2a604';
+import * as F from './screens/form.js?v=b2d2a604';
 
 const $ = (s) => document.querySelector(s);
 const wide = matchMedia('(min-width: 1000px)');
@@ -21,12 +23,13 @@ const TABS = [['', 'home', 'Главная'], ['deals', 'list', 'Сделки'],
 
 const route = () => location.hash.replace(/^#\/?/, '').split('/');
 function draw(top) {
-  const [page, id] = route();
+  const [page, id, no] = route();
   const s = store.get(); const t = store.today();
   if (page !== 'new' && page !== 'edit') draft = null;
   let html;
   if (page === 'deals') html = deals(s, t, view);
   else if (page === 'deal') html = deal(s, t, id);
+  else if (page === 'month') html = month(s, t, id, +no);
   else if (page === 'new' || (page === 'edit' && store.deal(id))) {
     if (!draft || (page === 'edit' ? draft.id !== id : draft.edit)) draft = page === 'edit' ? F.fromDeal(store.deal(id)) : F.fresh(t, view.list || s.lists[0].id);
     html = F.form(s, draft);
@@ -35,41 +38,63 @@ function draw(top) {
   else if (page === 'more') html = more(s);
   else html = home(s, t, wide.matches);
   $('#screen').innerHTML = html;
-  document.body.classList.toggle('solo', ['new', 'edit', 'deal'].includes(page));
-  const on = page === 'deal' || page === 'edit' ? 'deals' : page;
+  document.body.classList.toggle('solo', ['new', 'edit', 'deal', 'month'].includes(page));
+  const on = ['deal', 'edit', 'month'].includes(page) ? 'deals' : page;
   $('#tabs').innerHTML = `<div class="logo"><img src="icons/icon.svg" alt="" width="36" height="36">Амина</div>${TABS.map(([k, i, n]) => `<a href="#/${k}" class="${k === on ? 'on' : ''}${k === 'new' ? ' new' : ''}" ${k === on ? 'aria-current="page"' : ''}><i>${ic(i)}</i><span>${n}${k === 'new' ? '<em> сделка</em>' : ''}</span></a>`).join('')}<a href="#/more" class="gear ${on === 'more' ? 'on' : ''}"><i>${ic('gear')}</i><span>Ещё</span></a>`;
   if (top) scrollTo(0, 0);
 }
 const save = (fn, text) => toast(store.change(fn) ? text : 'Запомнить не вышло: память устройства закрыта или полна');
 const go = (h) => { if (location.hash === h) draw(true); else location.hash = h; };
 const patch = (skip) => {
-  $('#res').innerHTML = F.resBlock(draft); $('#mon').innerHTML = F.monthsBlock(draft); $('#downs').innerHTML = F.downChips(draft);
-  if (skip !== 'down' && draft.down === null) $('[name=down]').value = F.downShown(draft);
-  if (skip !== 'price' && draft.price === null) $('[name=price]').value = F.priceShown(draft);
+  $('#res').innerHTML = F.resBlock(draft); $('#downs').innerHTML = F.downChips(draft);
+  for (const [k, v] of Object.entries(F.shown(draft))) if (k !== skip) $(`[name=${k}]`).value = v;
+  for (const [k, x] of Object.entries(F.sliders(draft))) { const r = $(`[data-range=${k}]`); r.min = x.min; r.max = x.max; r.step = x.step; r.value = x.value; r.disabled = x.off; r.style.setProperty('--p', F.fill(x)); }
 };
-const dateField = (label = 'Дата') => field(label, 'date', store.today(), `type="date" required max="${store.today()}"`);
+const dateField = (label = 'Дата', value = store.today()) => field(label, 'date', value, `type="date" required max="${store.today()}"`);
 const badDate = (d) => (!/^\d{4}-\d\d-\d\d$/.test(d) ? 'Укажите дату' : d > store.today() ? 'Дата ещё не наступила' : '');
+const WHY = field('Комментарий', 'note', '', 'placeholder="Почему изменили"', 'Можно не писать');
+const inDeal = (s, id) => s.deals.find((x) => x.id === id);
+const payError = (d, max, x) => { const n = digits(x.sum); return !n ? 'Введите сумму' : n > max ? `Больше остатка: можно до ${rub(max)}` : badDate(x.date) || (x.date < d.date ? `Раньше сделки: она от ${dayY(d.date)}` : ''); };
 
 const act = {
   async pay(b) {
     const d = store.deal(b.dataset.id); const s = status(d, store.today());
     if (!s.open) return;
     const v = await ask({
-      title: esc(d.name), ok: 'Принять', body: `<p class="quiet">${esc(d.item)}. Осталось ${rub(s.left)}</p>${field('Сколько внёс, ₽', 'sum', num(nowSum({ s })), MONEY)}${dateField('Когда')}`,
-      check: (x) => { const n = digits(x.sum); return !n ? 'Введите сумму' : n > s.left ? `Больше остатка: осталось ${rub(s.left)}` : badDate(x.date); },
+      title: esc(d.name), ok: 'Принять', body: `<p class="quiet">${esc(d.item)}. Осталось ${rub(s.left)}</p>${field('Сколько внёс, ₽', 'sum', num(+b.dataset.sum || nowSum({ s })), MONEY)}${dateField('Когда')}${field('Комментарий', 'note', '', '', 'Можно не писать')}`,
+      check: (x) => payError(d, s.left, x),
     });
-    if (v) save((x) => { x.deals.find((y) => y.id === d.id).pays.push({ id: store.newId(), sum: digits(v.sum), date: v.date }); }, `Принято ${rub(digits(v.sum))}`);
+    if (v) save((x) => P.addPay(inDeal(x, d.id), { id: store.newId(), sum: digits(v.sum), date: v.date, note: v.note.trim() }, store.now()), `Принято ${rub(digits(v.sum))}`);
   },
-  async delpay(b) {
-    const p = store.deal(b.dataset.id).pays.find((x) => x.id === b.dataset.p);
-    if (await ask({ title: `Удалить платёж ${rub(p.sum)}?`, ok: 'Удалить', danger: true })) save((s) => { const d = s.deals.find((x) => x.id === b.dataset.id); d.pays = d.pays.filter((x) => x.id !== p.id); }, 'Платёж удалён');
+  async editpay(b) {
+    const d = store.deal(b.dataset.id); const p = d.pays.find((x) => x.id === b.dataset.p);
+    const v = await ask({
+      title: 'Изменить платёж', ok: 'Сохранить', more: 'Удалить платёж', body: `<p class="quiet">Сейчас: ${rub(p.sum)}, ${dayY(p.date)}</p>${field('Сумма, ₽', 'sum', num(p.sum), MONEY)}${dateField('Дата', p.date)}${WHY}`,
+      check: (x) => payError(d, status(d, store.today()).left + p.sum, x) || (digits(x.sum) === p.sum && x.date === p.date && !x.note.trim() ? 'Вы ничего не изменили' : ''),
+    });
+    if (!v) return;
+    if (!v.more) { save((s) => P.editPay(inDeal(s, d.id), p.id, { sum: digits(v.sum), date: v.date }, v.note.trim(), store.now()), 'Изменение записано'); return; }
+    const w = await ask({ title: `Удалить платёж ${rub(p.sum)}?`, body: `<p>Запись об удалении останется в истории.</p>${WHY}`, ok: 'Удалить', danger: true });
+    if (w) save((s) => P.delPay(inDeal(s, d.id), p.id, w.note.trim(), store.now()), 'Платёж удалён');
+  },
+  async movedue(b) {
+    const d = store.deal(b.dataset.id); const n = +b.dataset.n; const old = dueOf(d, n);
+    const v = await ask({
+      title: `Срок платежа ${n}`, ok: 'Сохранить', body: `<p class="quiet">Сейчас: ${dayY(old)}</p>${field('Новый срок', 'date', old, 'type="date" required')}${WHY}`,
+      check: (x) => {
+        if (!/^\d{4}-\d\d-\d\d$/.test(x.date)) return 'Укажите дату';
+        const e = P.dueError(d, n, x.date);
+        if (e) return e.from ? `Нужно позже, чем ${dayY(e.from)}` : `Нужно раньше следующего срока, ${dayY(e.to)}. Сначала перенесите следующий месяц`;
+        return x.date === old && !x.note.trim() ? 'Вы ничего не изменили' : '';
+      },
+    });
+    if (v) save((s) => P.moveDue(inDeal(s, d.id), n, v.date, v.note.trim(), store.now()), 'Изменение записано');
   },
   async deldeal(b) {
     const d = store.deal(b.dataset.id);
     if (await ask({ title: 'Удалить сделку?', body: `<p>${esc(d.name)}, ${esc(d.item)}. Вместе с ней пропадут её платежи.</p>`, ok: 'Удалить', danger: true })) { draft = null; history.replaceState(null, '', '#/deals'); save((s) => { s.deals = s.deals.filter((x) => x.id !== d.id); }, 'Сделка удалена'); }
   },
-  months(b) { draft.months = +b.dataset.v; patch(); },
-  down(b) { if (!draft.cost) return; draft.down = +b.dataset.v; $('[name=down]').value = num(draft.down); patch(); },
+  down(b) { if (!draft.cost) return; draft.down = +b.dataset.v; patch(); },
   autoprice() { draft.price = null; patch(); },
   tobuyer() { if (!F.result(draft).ok) { $('#res').classList.add('shake'); setTimeout(() => $('#res').classList.remove('shake'), 400); return; } draft.step = 2; draw(true); },
   tocalc() { draft.step = 1; draw(true); },
@@ -82,6 +107,7 @@ const act = {
     const id = old ? old.id : store.newId();
     const downDate = old && old.downDate !== old.date ? old.downDate : f.date;
     const d = { id, name: f.name, phone: f.phone, item: f.item, cost: f.cost, price: r.price, down: r.down, downDate, months: r.months, date: f.date, list: f.list, note: f.note, pays: old ? old.pays : [] };
+    if (old) P.keepDues(old, d, store.now());
     draft = null; history.replaceState(null, '', `#/deal/${id}`);
     save((s) => { const i = s.deals.findIndex((x) => x.id === id); if (i < 0) s.deals.unshift(d); else s.deals[i] = d; }, old ? 'Сделка изменена' : 'Сделка создана');
     scrollTo(0, 0);
@@ -127,6 +153,8 @@ document.addEventListener('input', (e) => {
   if (i.id === 'q') { view.q = i.value; $('#rows').innerHTML = rows(store.get(), store.today(), view); return; }
   if (!draft || !i.closest('#screen')) return;
   if (draft.step === 2) { draft[i.name] = i.value; return; }
+  if (i.dataset.range) { draft[i.dataset.range] = +i.value; patch(); return; }
+  if (i.name === 'months') i.value = i.value.replace(/\D/g, '');
   const v = i.value ? digits(i.value) : null;
   if (i.name === 'cost') draft.cost = v || 0; else draft[i.name] = v;
   patch(i.name);

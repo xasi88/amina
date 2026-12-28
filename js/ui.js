@@ -1,6 +1,6 @@
 // Общие кусочки экранов: числа, даты, значки, строки.
-import { FOTO } from './foto.js?v=4b0a98aa';
-import { status, byMonth } from './calc.js?v=4b0a98aa';
+import { FOTO } from './foto.js?v=b2d2a604';
+import { status, byMonth } from './calc.js?v=b2d2a604';
 
 export const MON = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 const FULL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
