@@ -1,7 +1,7 @@
 // Главная: сколько должны, кто просрочил, кто платит сегодня.
-import { totals } from '../calc.js?v=b2d2a604';
-import { rub, esc, pic, day, plural, chart, withStatus, nowSum, lateText, empty, ic } from '../ui.js?v=b2d2a604';
-import { table } from './deals.js?v=b2d2a604';
+import { totals } from '../calc.js?v=684128bc';
+import { rub, esc, pic, day, plural, chart, withStatus, nowSum, lateText, empty, ic } from '../ui.js?v=684128bc';
+import { table } from './deals.js?v=684128bc';
 
 const person = (d, note, cls = '') => `<li class="person ${cls}"><a href="#/deal/${d.id}">${pic(d)}<span class="who"><b>${esc(d.name)}</b><span><strong>${rub(nowSum(d))}</strong>, ${note}</span></span></a><button class="soft" data-act="pay" data-id="${d.id}">Оплатил</button></li>`;
 

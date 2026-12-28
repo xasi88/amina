@@ -19,22 +19,31 @@ export function autoMonths(rest) {
 }
 
 // Платёж в месяц: остаток / срок + наценка, вверх до 50 ₽.
-// Считаем дробью из целых чисел, чтобы округление не ошибалось.
-export const autoMonthly = (rest, months, rate) => Math.ceil((rest * (100 + rate * months)) / (5000 * months)) * 50;
+// Считаем дробью из целых чисел (ставка в сотых процента), чтобы округление не ошибалось.
+export const autoMonthly = (rest, months, rate) => Math.ceil((rest * (10000 + Math.round(rate * 100) * months)) / (500000 * months)) * 50;
 
 // Полный расчёт. down и months можно не давать: тогда они по калькулятору.
-export function quote(cost, down = null, months = null) {
+// own: своя ставка для клиента (ТЗ, Т-81), с ней пределы цены не действуют.
+export function quote(cost, down = null, months = null, own = null) {
   if (!(cost > 0)) return { ok: false, why: 'empty' };
-  if (cost < LIMITS.minPrice) return { ok: false, why: 'low' };
-  if (cost > LIMITS.maxPrice) return { ok: false, why: 'high' };
+  if (own === null && cost < LIMITS.minPrice) return { ok: false, why: 'low' };
+  if (own === null && cost > LIMITS.maxPrice) return { ok: false, why: 'high' };
   const d = down === null ? autoDown(cost) : down;
   if (d >= cost) return { ok: false, why: 'down' };
   const rest = cost - d;
-  const rate = d > 0 ? RATE.withDown : RATE.noDown;
+  const rate = own ?? (d > 0 ? RATE.withDown : RATE.noDown);
   const m = months === null ? autoMonths(rest) : months;
-  const monthly = autoMonthly(rest, m, rate);
-  const price = d + monthly * m;
+  const price = rate === 0 ? cost : d + autoMonthly(rest, m, rate) * m;
+  const monthly = monthlyOf({ price, down: d, months: m });
   return { ok: true, down: d, months: m, rate, monthly, price, income: price - cost, perMonth: Math.round((price - cost) / m) };
+}
+
+// Ставка сделки: своя или обычная, если цена по ней и вышла. Цену ставили вручную: сколько получилось, до десятых.
+export function rateOf({ cost, down, months, price, rate = null }) {
+  const rest = cost - down;
+  if (rest <= 0 || !months) return null;
+  for (const r of [rate, null]) { const q = quote(cost, down, months, r); if (q.ok && q.price === price) return q.rate; }
+  return Math.round((((price - down) / rest - 1) * 1000) / months) / 10;
 }
 
 const pad = (n) => String(n).padStart(2, '0');

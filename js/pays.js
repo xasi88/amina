@@ -1,6 +1,6 @@
 // Правка платежей и сроков задним числом (ТЗ, Т-77 - Т-80). Каждая правка оставляет запись в истории сделки (log).
 // Функции меняют сделку на месте: зовут их внутри store.change. at: когда правили, «ГГГГ-ММ-ДДTЧЧ:ММ».
-import { addMonths, dueOf } from './calc.js?v=b2d2a604';
+import { addMonths, dueOf, rateOf } from './calc.js?v=684128bc';
 
 const write = (d, rec) => { (d.log ||= []).push(rec); };
 const only = (p) => ({ sum: p.sum, date: p.date });
@@ -35,6 +35,15 @@ export function moveDue(d, n, date, note, at) {
   if (date === addMonths(d.date, n)) delete d.dues[n];
   write(d, { at, what: was === date ? 'note' : 'due', n, was: { date: was }, now: { date }, note });
 }
+// Условия сделки изменили (ТЗ, Т-82): в историю идёт, что было и что стало.
+const terms = (d) => ({ rate: rateOf(d), months: d.months, down: d.down, price: d.price, cost: d.cost });
+export const sameTerms = (a, b) => ['months', 'down', 'price', 'cost'].every((k) => a[k] === b[k]);
+export function logTerms(old, d, note, at) {
+  if (sameTerms(old, d)) return;
+  d.log = [...(d.log || [])];
+  write(d, { at, what: 'terms', was: terms(old), now: terms(d), note });
+}
+
 // Изменили дату сделки или число месяцев: перенесённые сроки больше не подходят, возвращаем график.
 export function keepDues(old, d, at) {
   d.log = old.log || [];

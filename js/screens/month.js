@@ -1,12 +1,12 @@
 // Один месяц сделки: срок, деньги, правка задним числом, история. Историю показывает и экран сделки.
-import { status, addMonths } from '../calc.js?v=b2d2a604';
-import { logOf } from '../pays.js?v=b2d2a604';
-import { rub, esc, day, dayY, ic, empty } from '../ui.js?v=b2d2a604';
+import { status, addMonths } from '../calc.js?v=684128bc';
+import { logOf } from '../pays.js?v=684128bc';
+import { rub, pct, esc, day, dayY, ic, empty } from '../ui.js?v=684128bc';
 
-const WHAT = { add: 'Записан задним числом', edit: 'Платёж изменён', del: 'Платёж удалён', due: 'Срок перенесён', note: 'Комментарий', reset: 'Сроки снова по графику: изменили сделку' };
-const say = (x) => (x.sum === undefined ? dayY(x.date) : `${rub(x.sum)}, ${dayY(x.date)}`);
+const WHAT = { add: 'Записан задним числом', edit: 'Платёж изменён', del: 'Платёж удалён', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены', reset: 'Сроки снова по графику: изменили сделку' };
+const say = (x) => (x.price !== undefined ? `${x.rate === null ? '' : `${pct(x.rate)} в месяц, `}${x.months} мес, взнос ${rub(x.down)}, закупка ${rub(x.cost)}, продажа ${rub(x.price)}` : x.sum === undefined ? dayY(x.date) : `${rub(x.sum)}, ${dayY(x.date)}`);
 export const history = (log) => `<ul class="hist">${[...log].reverse().map((x) => {
-  const both = x.what === 'edit' || x.what === 'due';
+  const both = ['edit', 'due', 'terms'].includes(x.what);
   const one = x.now || x.was;
   return `<li><p><b>${WHAT[x.what]}</b><time>${dayY(x.at.slice(0, 10))}, ${x.at.slice(11, 16)}</time></p>${both ? `<p>Было: ${say(x.was)}</p><p>Стало: ${say(x.now)}</p>` : one ? `<p>${say(one)}</p>` : ''}${x.note ? `<p class="why">${esc(x.note)}</p>` : ''}</li>`;
 }).join('')}</ul>`;

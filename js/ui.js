@@ -1,12 +1,13 @@
 // Общие кусочки экранов: числа, даты, значки, строки.
-import { FOTO } from './foto.js?v=b2d2a604';
-import { status, byMonth } from './calc.js?v=b2d2a604';
+import { FOTO } from './foto.js?v=684128bc';
+import { status, byMonth } from './calc.js?v=684128bc';
 
 export const MON = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 const FULL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
 export const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => `&#${c.charCodeAt(0)};`);
 export const num = (n) => Math.round(n).toLocaleString('ru-RU').replace(/\s/g, '\u00a0');
 export const rub = (n) => `${num(n)}\u00a0₽`;
+export const pct = (r) => `${String(r).replace('.', ',').replace('-', '\u2212')}%`;
 export const digits = (s) => Number(String(s).replace(/\D/g, '').slice(0, 9)) || 0;
 export const day = (s) => `${+s.slice(8)}\u00a0${s.slice(5, 7) === '05' ? 'мая' : MON[+s.slice(5, 7) - 1]}`;
 export const dayY = (s) => `${day(s)} ${s.slice(0, 4)}`;
@@ -44,7 +45,7 @@ export const pic = (d, cls = '') => {
   const icon = ic((KIND.find(([r]) => r.test(d.item)) || [0, 'box'])[1], cls ? 48 : 24);
   return `<span class="pic ${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
 };
-export const strip = (rows) => `<span class="strip" role="img" aria-label="Оплачено ${rows.filter((r) => !r.left).length} из ${rows.length}">${rows.map((r) => `<i class="${r.state}"></i>`).join('')}</span>`;
+export const strip = (rows) => `<span class="strip${rows.length > 12 ? ' many' : ''}" role="img" aria-label="Оплачено ${rows.filter((r) => !r.left).length} из ${rows.length}">${rows.map((r) => `<i class="${r.state}"></i>`).join('')}</span>`;
 export const lateText = (n) => `Долг ${n} ${plural(n, 'день', 'дня', 'дней')}`;
 export const tag = (d, today) => {
   if (d.s.kind === 'done') return `<span class="tag t-ok">${ic('check', 16)}Закрыта</span>`;

@@ -1,19 +1,19 @@
 // Запуск: какой экран открыт и что делают кнопки.
-import * as store from './store.js?v=b2d2a604';
-import { status, dueOf } from './calc.js?v=b2d2a604';
-import { investor, KINDS } from './cash.js?v=b2d2a604';
-import { sheets, workbook } from './xlsx.js?v=b2d2a604';
-import { rub, num, digits, esc, field, MONEY, ic, nowSum, dayY } from './ui.js?v=b2d2a604';
-import { ask, toast } from './dialog.js?v=b2d2a604';
-import { home } from './screens/home.js?v=b2d2a604';
-import { deals, rows } from './screens/deals.js?v=b2d2a604';
-import { deal } from './screens/deal.js?v=b2d2a604';
-import { month } from './screens/month.js?v=b2d2a604';
-import * as P from './pays.js?v=b2d2a604';
-import { cash } from './screens/cash.js?v=b2d2a604';
-import { totalsScreen } from './screens/totals.js?v=b2d2a604';
-import { more } from './screens/more.js?v=b2d2a604';
-import * as F from './screens/form.js?v=b2d2a604';
+import * as store from './store.js?v=684128bc';
+import { status, dueOf } from './calc.js?v=684128bc';
+import { investor, KINDS } from './cash.js?v=684128bc';
+import { sheets, workbook } from './xlsx.js?v=684128bc';
+import { rub, num, digits, esc, field, MONEY, ic, nowSum, dayY } from './ui.js?v=684128bc';
+import { ask, toast } from './dialog.js?v=684128bc';
+import { home } from './screens/home.js?v=684128bc';
+import { deals, rows } from './screens/deals.js?v=684128bc';
+import { deal } from './screens/deal.js?v=684128bc';
+import { month } from './screens/month.js?v=684128bc';
+import * as P from './pays.js?v=684128bc';
+import { cash } from './screens/cash.js?v=684128bc';
+import { totalsScreen } from './screens/totals.js?v=684128bc';
+import { more } from './screens/more.js?v=684128bc';
+import * as F from './screens/form.js?v=684128bc';
 
 const $ = (s) => document.querySelector(s);
 const wide = matchMedia('(min-width: 1000px)');
@@ -95,7 +95,7 @@ const act = {
     if (await ask({ title: 'Удалить сделку?', body: `<p>${esc(d.name)}, ${esc(d.item)}. Вместе с ней пропадут её платежи.</p>`, ok: 'Удалить', danger: true })) { draft = null; history.replaceState(null, '', '#/deals'); save((s) => { s.deals = s.deals.filter((x) => x.id !== d.id); }, 'Сделка удалена'); }
   },
   down(b) { if (!draft.cost) return; draft.down = +b.dataset.v; patch(); },
-  autoprice() { draft.price = null; patch(); },
+  autoprice() { F.set(draft, 'rate', null); patch(); },
   tobuyer() { if (!F.result(draft).ok) { $('#res').classList.add('shake'); setTimeout(() => $('#res').classList.remove('shake'), 400); return; } draft.step = 2; draw(true); },
   tocalc() { draft.step = 1; draw(true); },
   savedeal() {
@@ -107,7 +107,8 @@ const act = {
     const id = old ? old.id : store.newId();
     const downDate = old && old.downDate !== old.date ? old.downDate : f.date;
     const d = { id, name: f.name, phone: f.phone, item: f.item, cost: f.cost, price: r.price, down: r.down, downDate, months: r.months, date: f.date, list: f.list, note: f.note, pays: old ? old.pays : [] };
-    if (old) P.keepDues(old, d, store.now());
+    if (f.rate !== null) d.rate = f.rate;
+    if (old) { P.keepDues(old, d, store.now()); P.logTerms(old, d, f.why || '', store.now()); }
     draft = null; history.replaceState(null, '', `#/deal/${id}`);
     save((s) => { const i = s.deals.findIndex((x) => x.id === id); if (i < 0) s.deals.unshift(d); else s.deals[i] = d; }, old ? 'Сделка изменена' : 'Сделка создана');
     scrollTo(0, 0);
@@ -153,10 +154,11 @@ document.addEventListener('input', (e) => {
   if (i.id === 'q') { view.q = i.value; $('#rows').innerHTML = rows(store.get(), store.today(), view); return; }
   if (!draft || !i.closest('#screen')) return;
   if (draft.step === 2) { draft[i.name] = i.value; return; }
-  if (i.dataset.range) { draft[i.dataset.range] = +i.value; patch(); return; }
+  if (i.dataset.range) { F.set(draft, i.dataset.range, +i.value); patch(); return; }
   if (i.name === 'months') i.value = i.value.replace(/\D/g, '');
-  const v = i.value ? digits(i.value) : null;
-  if (i.name === 'cost') draft.cost = v || 0; else draft[i.name] = v;
+  if (i.name === 'rate') i.value = i.value.replace(/[^\d.,]/g, '').replace('.', ',').replace(/^(\d*,\d{0,2}).*$/, '$1');
+  const v = !/\d/.test(i.value) ? null : i.name === 'rate' ? Number(i.value.replace(',', '.')) : digits(i.value);
+  F.set(draft, i.name, i.name === 'cost' ? v || 0 : v);
   patch(i.name);
 });
 document.addEventListener('error', (e) => { if (e.target.matches?.('.pic img')) e.target.remove(); }, true);

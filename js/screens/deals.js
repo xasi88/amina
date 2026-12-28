@@ -1,6 +1,6 @@
 // Сделки: листы как в Excel, поиск, отбор по состоянию.
-import { totals } from '../calc.js?v=b2d2a604';
-import { rub, esc, pic, strip, tag, withStatus, ic, empty } from '../ui.js?v=b2d2a604';
+import { totals } from '../calc.js?v=684128bc';
+import { rub, esc, pic, strip, tag, withStatus, ic, empty } from '../ui.js?v=684128bc';
 
 export const table = (deals, today) => `<div class="table"><div class="tr th"><span>Покупатель</span><span>Платежи</span><span class="n">В месяц</span><span class="n">Осталось</span><span>Следующий</span></div>${deals.map((d) => `<a class="tr ${d.s.kind}" href="#/deal/${d.id}"><span class="buyer">${pic(d)}<span class="who"><b>${esc(d.name)}</b><span>${esc(d.item)}</span></span></span>${strip(d.s.rows)}<span class="n month">${rub(d.s.monthly)}</span><b class="n">${rub(d.s.left)}</b>${tag(d, today)}</a>`).join('')}</div>`;
 
