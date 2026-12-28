@@ -1,14 +1,23 @@
-/* Цвета, шрифт и размеры «Амины». Все цвета только отсюда. Правила: docs/Брендбук.md */
+/* Цвета, шрифты и размеры калькулятора. Все цвета только отсюда. Вид: «Ценник», правила в docs/Брендбук.md */
 @font-face { font-family: Golos; src: url(../fonts/golos-cyr.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0400-052F, U+2116; }
 @font-face { font-family: Golos; src: url(../fonts/golos-lat.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0000-03FF, U+2000-20CF; }
-:root {
-  --ink: #2448cf; --ink-line: #5674e2; --on-ink: #ffffff; --on-ink-2: #d3ddff; --bar: #ffd25e; --on-bar: #1c2b63;
-  --page: #e6ecfd; --sheet: #ffffff; --soft: #f2f5fe; --line: #dfe6fa; --field-line: #7d8bb5;
-  --text: #151f42; --text-2: #56628a;
-  --main: #1c2b63; --main-soft: #e4eafb; --focus: #2448cf;
-  --red: #c02432; --red-mark: #d8343f; --red-soft: #fdecec; --red-line: #f3c3c6;
-  --green: #12734a; --green-soft: #e0f4ea;
-  --veil: rgb(21 31 66 / .5); --shadow: 0 1px 4px rgb(21 31 66 / .16); --shadow-l: 0 16px 48px -16px rgb(21 31 66 / .4);
-  --r-l: 28px; --r-m: 16px; --r-s: 12px;
-  --font: Golos, system-ui, sans-serif;
+@font-face { font-family: Oswald; src: url(../fonts/oswald-cyr.woff2); font-weight: 400 700; font-display: swap; unicode-range: U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116; }
+@font-face { font-family: Oswald; src: url(../fonts/oswald-lat.woff2); font-weight: 400 700; font-display: swap; unicode-range: U+0000-00FF, U+2000-206F, U+20BD; }
+/* .light: светлые цвета для картинки, даже когда тема тёмная */
+:root, .light {
+  color-scheme: light;
+  --page: #dfeceb; --panel: #ffffff; --text: #0b2627; --text-2: #48615f; --line: #cfdfdd; --edge: #6d8886; --soft: #e9f2f1; --veil: rgb(7 26 27 / .7);
+  --tag: #ff6f31; --on-tag: #1f0d04;
+  --act: #0b4a4b; --on-act: #ffffff;
+  --deep: #0b4a4b; --on-deep: #ffffff; --on-deep-2: #b5d5d2; --deep-col: #1a6061;
+  --down: #35b5a1; --pay: #ff6f31; --pay-old: #c9501b; --mark: #ffc23c;
+  --bad: #b3201f;
+  --thread: #0b2627; --cut: 28px; --r: 6px;
+  --text-font: Golos, system-ui, sans-serif; --num-font: Oswald, "Arial Narrow", sans-serif;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --page: #071a1b; --panel: #0f2b2c; --text: #eaf5f3; --text-2: #a3bfbc; --line: #234445; --edge: #6d9593; --soft: #173839;
+  --act: #35b5a1; --on-act: #04201d;
+  --deep: #0f2b2c; --deep-col: #1f4445; --bad: #ff9c8f;
 }

@@ -1,45 +1,49 @@
-// Амина: работа без сети. Приложение ставится на телефон и открывается без связи.
-// Правило: сначала сеть (человек сразу видит новую версию), нет сети: сохранённая копия.
-// Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё, имя с «amina-».
-
-const IMYA = "amina-0.4.1";
+// Калькулятор рассрочки: работа без сети.
+// Сначала сеть (человек видит новую версию), нет сети: сохранённая копия.
+// Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё.
+// Приложение: имя с «amina-», у пробы (amina-proba) с «amina-kalk-». Друг друга они не стирают.
 const KOREN = new URL(self.registration.scope).pathname;
+const PROBA = KOREN.startsWith('/amina-proba/');
+const IMYA = (PROBA ? 'amina-kalk-' : 'amina-') + '0.5.0';
+const moyo = (k) => (PROBA ? k.startsWith('amina-kalk-') : k.startsWith('amina-') && !k.startsWith('amina-kalk-'));
+const svoy = (u) => u.origin === location.origin && u.pathname.startsWith(KOREN);
 
-self.addEventListener("install", () => self.skipWaiting());
-
-self.addEventListener("activate", (e) => {
-  e.waitUntil(
-    caches.keys()
-      .then((ks) => Promise.all(ks.filter((k) => k.startsWith("amina-") && k !== IMYA).map((k) => caches.delete(k))))
-      .then(() => self.clients.claim()),
-  );
+self.addEventListener('install', () => self.skipWaiting());
+self.addEventListener('activate', (e) => {
+  e.waitUntil(caches.keys()
+    .then((ks) => Promise.all(ks.filter((k) => moyo(k) && k !== IMYA).map((k) => caches.delete(k))))
+    .then(() => self.clients.claim()));
 });
 
-// Сохранить ответ. У файла с номером версии (?v=) прежние номера убрать, чтобы копии не копились.
-async function sohranit(req, resp) {
+// Сохранить ответ. Прежние номера версии (?v=) того же файла убрать.
+async function sohranit(key, resp) {
   const c = await caches.open(IMYA);
-  const u = new URL(req.url);
-  if (u.search) {
-    for (const k of await c.keys()) {
-      const x = new URL(k.url);
-      if (x.pathname === u.pathname && x.search !== u.search) await c.delete(k);
-    }
+  const u = new URL(key.url || key, location.origin);
+  for (const k of await c.keys()) {
+    const x = new URL(k.url);
+    if (x.pathname === u.pathname && x.search !== u.search) await c.delete(k);
   }
-  await c.put(req, resp);
+  await c.put(key, resp);
 }
 
-self.addEventListener("fetch", (e) => {
-  const r = e.request;
-  const u = new URL(r.url);
-  if (r.method !== "GET" || u.origin !== location.origin || !u.pathname.startsWith(KOREN)) return;
-  // Страница одна, копию держим без хвоста адреса.
-  const klyuch = r.mode === "navigate" ? new Request(KOREN) : r;
-  e.respondWith(
-    fetch(r, r.mode === "navigate" ? undefined : { cache: "no-cache" })
-      .then((resp) => {
-        if (resp.ok && resp.type === "basic") e.waitUntil(sohranit(klyuch, resp.clone()).catch(() => {}));
-        return resp;
-      })
-      .catch(() => caches.open(IMYA).then((c) => c.match(klyuch)).then((x) => x || Response.error())),
-  );
+// Страница прислала список своих файлов: сохранить их при первом же открытии.
+self.addEventListener('message', (e) => {
+  if (!Array.isArray(e.data)) return;
+  e.waitUntil(Promise.all(e.data.map(async (x) => {
+    const u = new URL(x, location.origin);
+    if (!svoy(u)) return;
+    const key = u.pathname === KOREN || u.pathname.endsWith('.html') ? KOREN : u.href;
+    const r = await fetch(u.href).catch(() => null);
+    if (r?.ok) await sohranit(key, r);
+  })));
+});
+
+self.addEventListener('fetch', (e) => {
+  const r = e.request, u = new URL(r.url);
+  if (r.method !== 'GET' || !svoy(u)) return;
+  const key = r.mode === 'navigate' ? new Request(KOREN) : r;
+  e.respondWith(fetch(r).then((resp) => {
+    if (resp.ok && resp.type === 'basic') e.waitUntil(sohranit(key, resp.clone()).catch(() => {}));
+    return resp;
+  }).catch(() => caches.open(IMYA).then((c) => c.match(key)).then((x) => x || Response.error())));
 });

@@ -1,43 +1,14 @@
-// Хранение. Экраны знают только эти функции: общая база в России заменит один этот файл.
-import { primer } from './primer.js?v=483aa849';
-import { iso } from './calc.js?v=483aa849';
-
-const KEY = 'amina-data-1';
-let state = null;
-const subs = new Set();
-
-export const today = () => iso(new Date());
-// Время правки на этом устройстве, для истории изменений.
-export const now = () => { const d = new Date(); return `${iso(d)}T${d.toTimeString().slice(0, 5)}`; };
-export const newId = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
-const good = (s) => s && Array.isArray(s.deals) && Array.isArray(s.lists) && s.lists.length > 0 && Array.isArray(s.moves);
-
+// Последний расчёт и тема лежат на устройстве. Хранилище общее у всех сайтов github.io, поэтому ключ свой.
+const KEY = 'amina-kalk-1';
 export function load() {
   try {
-    const s = JSON.parse(localStorage.getItem(KEY));
-    if (good(s)) { state = s; return state; }
-  } catch { /* память закрыта или испорчена: ставим примеры */ }
-  state = primer(today());
-  return state;
+    const d = JSON.parse(localStorage.getItem(KEY)) || {};
+    const out = {};
+    if (d.mode === 'standard' || d.mode === 'individual') out.mode = d.mode;
+    for (const k of ['price', 'down', 'months']) if (typeof d[k] === 'string') out[k] = d[k].slice(0, 16);
+    if (typeof d.own === 'boolean') out.own = d.own;
+    if (d.theme === 'dark' || d.theme === 'light') out.theme = d.theme;
+    return out;
+  } catch { return {}; }
 }
-export const get = () => state;
-export const deal = (id) => state.deals.find((d) => d.id === id);
-export const onChange = (fn) => subs.add(fn);
-
-// Любая правка идёт сюда. Возвращает false, если запомнить не вышло.
-export function change(fn) {
-  const next = structuredClone(state);
-  fn(next);
-  let saved = true;
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { saved = false; }
-  state = next;
-  subs.forEach((f) => f(state));
-  return saved;
-}
-export const setPrimer = () => change((s) => Object.assign(s, primer(today())));
-export const clear = () => change((s) => Object.assign(s, { sample: false, deals: [], moves: [], lists: [{ id: 'my', name: 'Мои', investor: false }] }));
-
-// Вторая вкладка того же браузера видит правку сразу.
-if (typeof addEventListener === 'function') {
-  addEventListener('storage', (e) => { if (e.key === KEY && e.newValue) { load(); subs.forEach((f) => f(state)); } });
-}
+export function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { /* память закрыта: работаем без неё */ } }

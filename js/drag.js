@@ -1,12 +1,13 @@
-// Ползунок под палец (ТЗ, Т-84). Кружок не прыгает к пальцу: сдвигается на столько, на сколько ведут.
+// Ползунок под палец. Кружок не прыгает к пальцу: сдвигается на столько, на сколько ведут.
 // Медленно ведут: точная настройка. Быстро: кружок идёт вровень с пальцем.
-const THUMB = 32; const SLOP = 4; // точек: ширина кружка; дрожание пальца, которое не считаем движением
+const THUMB = 28; const SLOP = 4; // точек: ширина кружка; дрожание пальца, которое не считаем движением
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 
 // Доля движения пальца, которая достаётся кружку. px: точек на один шаг, speed: точек в миллисекунду.
+export const fast = (speed) => clamp((speed - 0.12) / 0.25, 0, 1);
 export function gain(px, speed) {
   const slow = clamp(px / 6, 0.15, 1);
-  return slow + (1 - slow) * clamp((speed - 0.15) / 0.6, 0, 1);
+  return slow + (1 - slow) * fast(speed);
 }
 export const snap = (v, { min, max, step }) => clamp(min + Math.round((v - min) / step) * step, min, max);
 
@@ -14,10 +15,10 @@ export const snap = (v, { min, max, step }) => clamp(min + Math.round((v - min) 
 export function drags(root, onMove, onEnd) {
   let d = null;
   root.addEventListener('pointerdown', (e) => {
-    const box = e.target.closest('.slide'); const r = box?.firstElementChild;
+    const box = e.target.closest('.track'); const r = box?.firstElementChild;
     if (d || !r || r.disabled || e.button) return;
     const lim = { min: +r.min, max: +r.max, step: +r.step }; const w = r.getBoundingClientRect().width - THUMB;
-    d = { id: e.pointerId, r, lim, w, name: r.dataset.range, px: (w * lim.step) / (lim.max - lim.min), x: e.clientX, x0: e.clientX, t: e.timeStamp, speed: 0, pos: +r.value, last: +r.value, on: false };
+    d = { id: e.pointerId, r, lim, w, name: r.dataset.range, px: (w * lim.step) / (lim.max - lim.min), x: e.clientX, x0: e.clientX, t: e.timeStamp, speed: 0, pos: +r.value, from: +r.value, last: +r.value, on: false };
     box.setPointerCapture(e.pointerId);
   });
   root.addEventListener('pointermove', (e) => {
@@ -26,7 +27,10 @@ export function drags(root, onMove, onEnd) {
     if (!d.on) { d.on = true; d.r.step = 'any'; document.activeElement?.blur(); }
     const dx = e.clientX - d.x; const { min, max } = d.lim;
     d.speed = (d.speed + Math.abs(dx) / Math.max(1, e.timeStamp - d.t)) / 2;
-    d.pos = clamp(d.pos + (dx * gain(d.px, d.speed) * (max - min)) / d.w, min, max);
+    const unit = (max - min) / d.w; const pos = d.pos + dx * gain(d.px, d.speed) * unit;
+    // Ведут быстро: бегунок догоняет палец, если отстал. Назад против пальца не идёт.
+    const gap = d.from + (e.clientX - d.x0) * unit - pos;
+    d.pos = clamp(pos + (gap * dx > 0 ? gap * fast(d.speed) * 0.5 : 0), min, max);
     d.x = e.clientX; d.t = e.timeStamp;
     d.r.value = d.pos; d.r.style.setProperty('--p', `${((d.pos - min) / (max - min)) * 100}%`);
     const v = snap(d.pos, d.lim);
