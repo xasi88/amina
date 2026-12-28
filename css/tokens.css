@@ -1,0 +1,14 @@
+/* Цвета, шрифт и размеры «Амины». Все цвета только отсюда. Правила: docs/Брендбук.md */
+@font-face { font-family: Golos; src: url(../fonts/golos-cyr.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0400-052F, U+2116; }
+@font-face { font-family: Golos; src: url(../fonts/golos-lat.woff2); font-weight: 400 900; font-display: swap; unicode-range: U+0000-03FF, U+2000-20CF; }
+:root {
+  --ink: #2448cf; --ink-line: #5674e2; --on-ink: #ffffff; --on-ink-2: #d3ddff; --bar: #ffd25e; --on-bar: #1c2b63;
+  --page: #e6ecfd; --sheet: #ffffff; --soft: #f2f5fe; --line: #dfe6fa; --field-line: #7d8bb5;
+  --text: #151f42; --text-2: #56628a;
+  --main: #1c2b63; --main-soft: #e4eafb; --focus: #2448cf;
+  --red: #c02432; --red-mark: #d8343f; --red-soft: #fdecec; --red-line: #f3c3c6;
+  --green: #12734a; --green-soft: #e0f4ea;
+  --veil: rgb(21 31 66 / .5); --shadow: 0 1px 4px rgb(21 31 66 / .16); --shadow-l: 0 16px 48px -16px rgb(21 31 66 / .4);
+  --r-l: 28px; --r-m: 16px; --r-s: 12px;
+  --font: Golos, system-ui, sans-serif;
+}
