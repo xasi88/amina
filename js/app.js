@@ -1,19 +1,20 @@
 // Запуск: какой экран открыт и что делают кнопки.
-import * as store from './store.js?v=684128bc';
-import { status, dueOf } from './calc.js?v=684128bc';
-import { investor, KINDS } from './cash.js?v=684128bc';
-import { sheets, workbook } from './xlsx.js?v=684128bc';
-import { rub, num, digits, esc, field, MONEY, ic, nowSum, dayY } from './ui.js?v=684128bc';
-import { ask, toast } from './dialog.js?v=684128bc';
-import { home } from './screens/home.js?v=684128bc';
-import { deals, rows } from './screens/deals.js?v=684128bc';
-import { deal } from './screens/deal.js?v=684128bc';
-import { month } from './screens/month.js?v=684128bc';
-import * as P from './pays.js?v=684128bc';
-import { cash } from './screens/cash.js?v=684128bc';
-import { totalsScreen } from './screens/totals.js?v=684128bc';
-import { more } from './screens/more.js?v=684128bc';
-import * as F from './screens/form.js?v=684128bc';
+import * as store from './store.js?v=483aa849';
+import { status, dueOf } from './calc.js?v=483aa849';
+import { investor, KINDS } from './cash.js?v=483aa849';
+import { sheets, workbook } from './xlsx.js?v=483aa849';
+import { rub, num, digits, esc, field, MONEY, ic, nowSum, dayY } from './ui.js?v=483aa849';
+import { ask, toast } from './dialog.js?v=483aa849';
+import { home } from './screens/home.js?v=483aa849';
+import { deals, rows } from './screens/deals.js?v=483aa849';
+import { deal } from './screens/deal.js?v=483aa849';
+import { month } from './screens/month.js?v=483aa849';
+import * as P from './pays.js?v=483aa849';
+import { cash } from './screens/cash.js?v=483aa849';
+import { totalsScreen } from './screens/totals.js?v=483aa849';
+import { more } from './screens/more.js?v=483aa849';
+import * as F from './screens/form.js?v=483aa849';
+import { drags } from './drag.js?v=483aa849';
 
 const $ = (s) => document.querySelector(s);
 const wide = matchMedia('(min-width: 1000px)');
@@ -45,10 +46,11 @@ function draw(top) {
 }
 const save = (fn, text) => toast(store.change(fn) ? text : 'Запомнить не вышло: память устройства закрыта или полна');
 const go = (h) => { if (location.hash === h) draw(true); else location.hash = h; };
-const patch = (skip) => {
+// skip: поле, в котором пишут. held: ползунок под пальцем, его кружок ведёт js/drag.js.
+const patch = (skip, held) => {
   $('#res').innerHTML = F.resBlock(draft); $('#downs').innerHTML = F.downChips(draft);
   for (const [k, v] of Object.entries(F.shown(draft))) if (k !== skip) $(`[name=${k}]`).value = v;
-  for (const [k, x] of Object.entries(F.sliders(draft))) { const r = $(`[data-range=${k}]`); r.min = x.min; r.max = x.max; r.step = x.step; r.value = x.value; r.disabled = x.off; r.style.setProperty('--p', F.fill(x)); }
+  for (const [k, x] of Object.entries(F.sliders(draft))) { const r = $(`[data-range=${k}]`); r.min = x.min; r.max = x.max; r.disabled = x.off; if (k === held) continue; r.step = x.step; r.value = x.value; r.style.setProperty('--p', F.fill(x)); }
 };
 const dateField = (label = 'Дата', value = store.today()) => field(label, 'date', value, `type="date" required max="${store.today()}"`);
 const badDate = (d) => (!/^\d{4}-\d\d-\d\d$/.test(d) ? 'Укажите дату' : d > store.today() ? 'Дата ещё не наступила' : '');
@@ -161,6 +163,7 @@ document.addEventListener('input', (e) => {
   F.set(draft, i.name, i.name === 'cost' ? v || 0 : v);
   patch(i.name);
 });
+drags($('#screen'), (name, v, held) => { if (!draft) return; F.set(draft, name, v); patch('', held ? name : ''); }, () => { if (draft && $('.slide')) patch(); });
 document.addEventListener('error', (e) => { if (e.target.matches?.('.pic img')) e.target.remove(); }, true);
 document.addEventListener('load', (e) => { if (e.target.matches?.('.pic img')) e.target.parentElement.classList.add('has'); }, true);
 addEventListener('hashchange', () => draw(true));

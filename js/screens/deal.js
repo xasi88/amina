@@ -1,7 +1,7 @@
 // Одна сделка: остаток, месяцы, принятые деньги.
-import { status, rateOf } from '../calc.js?v=684128bc';
-import { rub, num, pct, esc, pic, day, dayY, ic, remind, phoneOk, telLink, nowSum, empty, plural } from '../ui.js?v=684128bc';
-import { history, payRow } from './month.js?v=684128bc';
+import { status, rateOf } from '../calc.js?v=483aa849';
+import { rub, num, pct, esc, pic, day, dayY, ic, remind, phoneOk, telLink, nowSum, empty, plural } from '../ui.js?v=483aa849';
+import { history, payRow } from './month.js?v=483aa849';
 
 const cell = (d, r) => {
   const word = { paid: 'оплачен', short: 'внесён не полностью', late: 'просрочен', next: 'следующий', part: 'внесена часть', wait: 'впереди' }[r.state];

@@ -1,7 +1,7 @@
 // Новая сделка и правка: расчёт, потом покупатель. Черновик живёт, пока открыт экран.
-import { quote, monthlyOf, autoDown, rateOf, LIMITS } from '../calc.js?v=684128bc';
-import { sameTerms } from '../pays.js?v=684128bc';
-import { rub, num, pct, esc, field, MONEY, ic } from '../ui.js?v=684128bc';
+import { quote, monthlyOf, autoDown, rateOf, LIMITS } from '../calc.js?v=483aa849';
+import { sameTerms } from '../pays.js?v=483aa849';
+import { rub, num, pct, esc, field, MONEY, ic } from '../ui.js?v=483aa849';
 
 // Ползунок срока и пределы для особого клиента (ТЗ, Т-83).
 const TERM = { min: 3, max: 12, hand: 60 };
@@ -66,7 +66,7 @@ export function sliders(f) {
 }
 export const fill = (x) => `${Math.max(0, Math.min(100, ((x.value - x.min) / (x.max - x.min)) * 100))}%`;
 export const shown = (f) => ({ cost: f.cost ? num(f.cost) : '', down: downShown(f), months: monthsShown(f), rate: rateShown(f), price: priceShown(f) });
-const slider = (f, name, label) => { const x = sliders(f)[name]; return `<input type="range" class="range" data-range="${name}" aria-label="${label}, ползунок" min="${x.min}" max="${x.max}" step="${x.step}" value="${x.value}" style="--p:${fill(x)}" ${x.off ? 'disabled' : ''}>`; };
+const slider = (f, name, label) => { const x = sliders(f)[name]; return `<div class="slide"><input type="range" class="range" data-range="${name}" aria-label="${label}, ползунок" min="${x.min}" max="${x.max}" step="${x.step}" value="${x.value}" style="--p:${fill(x)}" ${x.off ? 'disabled' : ''}></div>`; };
 const monthsShown = (f) => { if (f.months !== null) return String(f.months); const r = result(f); return f.cost && r.months ? String(r.months) : ''; };
 const rateShown = (f) => { const v = f.rate ?? result(f).rate ?? null; return v === null ? '' : pct(v).slice(0, -1); };
 const downShown = (f) => (f.cost ? num(f.down ?? autoDown(f.cost)) : '');

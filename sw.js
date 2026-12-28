@@ -2,7 +2,7 @@
 // Правило: сначала сеть (человек сразу видит новую версию), нет сети: сохранённая копия.
 // Хранилище копий общее у всех приложений адреса xasi88.github.io: трогаем только своё, имя с «amina-».
 
-const IMYA = "amina-0.4.0";
+const IMYA = "amina-0.4.1";
 const KOREN = new URL(self.registration.scope).pathname;
 
 self.addEventListener("install", () => self.skipWaiting());

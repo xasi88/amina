@@ -1,6 +1,6 @@
 // Хранение. Экраны знают только эти функции: общая база в России заменит один этот файл.
-import { primer } from './primer.js?v=684128bc';
-import { iso } from './calc.js?v=684128bc';
+import { primer } from './primer.js?v=483aa849';
+import { iso } from './calc.js?v=483aa849';
 
 const KEY = 'amina-data-1';
 let state = null;

@@ -1,5 +1,5 @@
 // Окна поверх экрана: ввод и подтверждение. Закрываются крестиком, кнопкой «Отмена» и клавишей Esc.
-import { ic } from './ui.js?v=684128bc';
+import { ic } from './ui.js?v=483aa849';
 
 const box = document.createElement('dialog');
 let done = null;

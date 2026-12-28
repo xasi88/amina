@@ -1,5 +1,5 @@
 // Касса и инвесторы: расчёты без экрана (tests/cash.test.mjs).
-import { status, addMonths } from './calc.js?v=684128bc';
+import { status, addMonths } from './calc.js?v=483aa849';
 
 // Виды движений, которые человек записывает сам. Знак: приход или расход.
 export const KINDS = {

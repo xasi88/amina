@@ -1,6 +1,6 @@
 // Касса и инвесторы.
-import { flow, balance, investor } from '../cash.js?v=684128bc';
-import { rub, esc, dayY, ic, plural } from '../ui.js?v=684128bc';
+import { flow, balance, investor } from '../cash.js?v=483aa849';
+import { rub, esc, dayY, ic, plural } from '../ui.js?v=483aa849';
 
 const signed = (n) => `${n > 0 ? '+' : n < 0 ? '\u2212' : ''}${rub(Math.abs(n))}`;
 

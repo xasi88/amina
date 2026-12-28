@@ -1,7 +1,7 @@
 // Один месяц сделки: срок, деньги, правка задним числом, история. Историю показывает и экран сделки.
-import { status, addMonths } from '../calc.js?v=684128bc';
-import { logOf } from '../pays.js?v=684128bc';
-import { rub, pct, esc, day, dayY, ic, empty } from '../ui.js?v=684128bc';
+import { status, addMonths } from '../calc.js?v=483aa849';
+import { logOf } from '../pays.js?v=483aa849';
+import { rub, pct, esc, day, dayY, ic, empty } from '../ui.js?v=483aa849';
 
 const WHAT = { add: 'Записан задним числом', edit: 'Платёж изменён', del: 'Платёж удалён', due: 'Срок перенесён', note: 'Комментарий', terms: 'Условия изменены', reset: 'Сроки снова по графику: изменили сделку' };
 const say = (x) => (x.price !== undefined ? `${x.rate === null ? '' : `${pct(x.rate)} в месяц, `}${x.months} мес, взнос ${rub(x.down)}, закупка ${rub(x.cost)}, продажа ${rub(x.price)}` : x.sum === undefined ? dayY(x.date) : `${rub(x.sum)}, ${dayY(x.date)}`);

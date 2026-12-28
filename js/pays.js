@@ -1,6 +1,6 @@
 // Правка платежей и сроков задним числом (ТЗ, Т-77 - Т-80). Каждая правка оставляет запись в истории сделки (log).
 // Функции меняют сделку на месте: зовут их внутри store.change. at: когда правили, «ГГГГ-ММ-ДДTЧЧ:ММ».
-import { addMonths, dueOf, rateOf } from './calc.js?v=684128bc';
+import { addMonths, dueOf, rateOf } from './calc.js?v=483aa849';
 
 const write = (d, rec) => { (d.log ||= []).push(rec); };
 const only = (p) => ({ sum: p.sum, date: p.date });
