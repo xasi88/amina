@@ -1,5 +1,5 @@
 // Выдуманные сделки пробной версии. Настоящих людей и телефонов здесь нет: кода 000 не бывает.
-import { quote, addMonths } from './calc.js?v=9e14828b';
+import { quote, addMonths } from './calc.js?v=4b0a98aa';
 
 // имя, товар, закупка, взнос, срок, сколько месяцев назад, сдвиг дня, внесено платежей, лист
 const RAW = [
@@ -26,7 +26,7 @@ export function primer(today) {
     const q = quote(cost, down, months);
     const date = shift(addMonths(today, -ago), days);
     const pays = [];
-    for (let n = 1; n <= done; n++) pays.push({ id: `p${i}-${n}`, sum: q.monthly, date: addMonths(date, n) });
+    for (let n = 1; n <= done; n++) pays.push({ id: `p${i}-${n}`, sum: q.monthly - (name === 'Лейла Мусаева' && n === done ? 4000 : 0), date: addMonths(date, n) });
     return { id: `s${i + 1}`, name, phone: `+7 000 000-00-${String(i + 1).padStart(2, '0')}`, item, cost, price: q.price, down, downDate: date, months, date, list, note: '', pays };
   });
   const start = addMonths(today, -11);
@@ -37,7 +37,7 @@ export function primer(today) {
     moves: [
       { id: 'm1', kind: 'invest', sum: 250000, date: start, list: 'umar', note: '' },
       { id: 'm2', kind: 'invest', sum: 300000, date: start, list: 'beslan', note: '' },
-      { id: 'm3', kind: 'payout', sum: 5000, date: addMonths(today, -1), list: 'umar', note: '' },
+      { id: 'm3', kind: 'payout', sum: 1500, date: addMonths(today, -1), list: 'umar', note: '' },
       { id: 'm4', kind: 'out', sum: 3500, date: addMonths(today, -2), list: '', note: 'Доставка' },
     ],
   };

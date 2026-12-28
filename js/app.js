@@ -1,17 +1,17 @@
 // Запуск: какой экран открыт и что делают кнопки.
-import * as store from './store.js?v=9e14828b';
-import { status } from './calc.js?v=9e14828b';
-import { investor, KINDS } from './cash.js?v=9e14828b';
-import { sheets, workbook } from './xlsx.js?v=9e14828b';
-import { rub, num, digits, esc, field, MONEY, ic, nowSum } from './ui.js?v=9e14828b';
-import { ask, toast } from './dialog.js?v=9e14828b';
-import { home } from './screens/home.js?v=9e14828b';
-import { deals, rows } from './screens/deals.js?v=9e14828b';
-import { deal } from './screens/deal.js?v=9e14828b';
-import { cash } from './screens/cash.js?v=9e14828b';
-import { totalsScreen } from './screens/totals.js?v=9e14828b';
-import { more } from './screens/more.js?v=9e14828b';
-import * as F from './screens/form.js?v=9e14828b';
+import * as store from './store.js?v=4b0a98aa';
+import { status } from './calc.js?v=4b0a98aa';
+import { investor, KINDS } from './cash.js?v=4b0a98aa';
+import { sheets, workbook } from './xlsx.js?v=4b0a98aa';
+import { rub, num, digits, esc, field, MONEY, ic, nowSum } from './ui.js?v=4b0a98aa';
+import { ask, toast } from './dialog.js?v=4b0a98aa';
+import { home } from './screens/home.js?v=4b0a98aa';
+import { deals, rows } from './screens/deals.js?v=4b0a98aa';
+import { deal } from './screens/deal.js?v=4b0a98aa';
+import { cash } from './screens/cash.js?v=4b0a98aa';
+import { totalsScreen } from './screens/totals.js?v=4b0a98aa';
+import { more } from './screens/more.js?v=4b0a98aa';
+import * as F from './screens/form.js?v=4b0a98aa';
 
 const $ = (s) => document.querySelector(s);
 const wide = matchMedia('(min-width: 1000px)');

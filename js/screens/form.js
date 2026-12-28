@@ -1,6 +1,6 @@
 // Новая сделка и правка: расчёт, потом покупатель. Черновик живёт, пока открыт экран.
-import { quote, monthlyOf, autoDown, LIMITS } from '../calc.js?v=9e14828b';
-import { rub, num, esc, field, MONEY, ic } from '../ui.js?v=9e14828b';
+import { quote, monthlyOf, autoDown, LIMITS } from '../calc.js?v=4b0a98aa';
+import { rub, num, esc, field, MONEY, ic } from '../ui.js?v=4b0a98aa';
 
 export const fresh = (today, list) => ({ id: '', step: 1, cost: 0, down: null, months: null, price: null, date: today, name: '', phone: '', item: '', list, note: '' });
 export const fromDeal = (d) => ({ ...d, step: 1, edit: true });
@@ -13,8 +13,8 @@ export function result(f) {
   if (down >= f.cost && f.price === null) return { ok: false, text: 'Взнос должен быть меньше цены закупки' };
   const months = f.months ?? (q.ok ? q.months : 4);
   if (f.price === null) {
-    if (q.ok) return { ...q, auto: q.price };
-    const text = q.why === 'low' ? `Калькулятор считает от ${rub(LIMITS.minPrice)} и остаток от ${rub(LIMITS.minRest)}. Поставьте цену продажи сами` : `Калькулятор считает до ${rub(LIMITS.maxPrice)}. Поставьте цену продажи сами`;
+    if (q.ok) return { ...q, auto: q.price, byRate: true };
+    const text = q.why === 'low' ? `Калькулятор считает от ${rub(LIMITS.minPrice)}. Поставьте цену продажи сами` : `Калькулятор считает до ${rub(LIMITS.maxPrice)}. Поставьте цену продажи сами`;
     return { ok: false, text, down, months };
   }
   if (f.price <= down) return { ok: false, text: 'Цена продажи должна быть больше взноса', down, months, auto: q.ok ? q.price : 0 };
@@ -25,7 +25,7 @@ export const resBlock = (f) => {
   const r = result(f);
   const own = f.price !== null && r.auto && f.price !== r.auto;
   if (!r.ok) return `<p class="need">${r.text}</p>`;
-  return `<p>Платёж в месяц</p><p class="huge">${rub(r.monthly)}</p><div class="pair"><span>Продажа<b>${rub(r.price)}</b></span><span>Доход<b>${rub(r.income)}</b></span><span>Срок<b>${r.months} мес</b></span></div>${own ? `<p class="own">По калькулятору ${rub(r.auto)} <button data-act="autoprice">Вернуть</button></p>` : ''}${r.income < 0 ? '<p class="own">Продажа ниже закупки: будет убыток</p>' : ''}`;
+  return `<p>Платёж в месяц</p><p class="huge">${rub(r.monthly)}</p><div class="pair"><span>Продажа<b>${rub(r.price)}</b></span><span>Доход<b>${rub(r.income)}</b></span><span>Срок<b>${r.months} мес</b></span></div>${r.byRate ? `<p class="own">Наценка ${r.rate}% в месяц, ${r.down ? 'со взносом' : 'без взноса'}</p>` : ''}${own ? `<p class="own">По калькулятору ${rub(r.auto)} <button data-act="autoprice">Вернуть</button></p>` : ''}${r.income < 0 ? '<p class="own">Продажа ниже закупки: будет убыток</p>' : ''}`;
 };
 export const monthsBlock = (f) => { const r = result(f); return [3, 4, 5, 6, 7, 8, 9, 10, 11, 12].map((n) => `<button class="${n === r.months ? 'on' : ''}" data-act="months" data-v="${n}" aria-pressed="${n === r.months}">${n}</button>`).join(''); };
 export const downShown = (f) => (f.cost ? num(f.down ?? autoDown(f.cost)) : '');

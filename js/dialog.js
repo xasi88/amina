@@ -1,11 +1,11 @@
 // Окна поверх экрана: ввод и подтверждение. Закрываются крестиком, кнопкой «Отмена» и клавишей Esc.
-import { ic } from './ui.js?v=9e14828b';
+import { ic } from './ui.js?v=4b0a98aa';
 
 const box = document.createElement('dialog');
 let done = null;
 document.body.append(box);
 const finish = (v) => { const d = done; done = null; if (box.open) box.close(); if (d) d(v); };
-box.addEventListener('close', () => finish(null));
+box.addEventListener('close', () => { if (!box.open) finish(null); });
 box.addEventListener('click', (e) => { if (e.target === box || e.target.closest('[data-close]')) finish(null); });
 
 // check(values) возвращает текст ошибки или пусто. Ответ: значения полей или null.

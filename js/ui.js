@@ -1,6 +1,6 @@
 // Общие кусочки экранов: числа, даты, значки, строки.
-import { FOTO } from './foto.js?v=9e14828b';
-import { status, byMonth } from './calc.js?v=9e14828b';
+import { FOTO } from './foto.js?v=4b0a98aa';
+import { status, byMonth } from './calc.js?v=4b0a98aa';
 
 export const MON = ['янв', 'фев', 'мар', 'апр', 'май', 'июн', 'июл', 'авг', 'сен', 'окт', 'ноя', 'дек'];
 const FULL = ['январе', 'феврале', 'марте', 'апреле', 'мае', 'июне', 'июле', 'августе', 'сентябре', 'октябре', 'ноябре', 'декабре'];
@@ -44,7 +44,7 @@ export const pic = (d, cls = '') => {
   const icon = ic((KIND.find(([r]) => r.test(d.item)) || [0, 'box'])[1], cls ? 48 : 24);
   return `<span class="pic ${cls}">${icon}${src ? `<img src="${esc(src)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : ''}</span>`;
 };
-export const strip = (rows) => `<span class="strip" role="img" aria-label="Оплачено ${rows.filter((r) => r.state === 'paid').length} из ${rows.length}">${rows.map((r) => `<i class="${r.state}"></i>`).join('')}</span>`;
+export const strip = (rows) => `<span class="strip" role="img" aria-label="Оплачено ${rows.filter((r) => !r.left).length} из ${rows.length}">${rows.map((r) => `<i class="${r.state}"></i>`).join('')}</span>`;
 export const lateText = (n) => `Долг ${n} ${plural(n, 'день', 'дня', 'дней')}`;
 export const tag = (d, today) => {
   if (d.s.kind === 'done') return `<span class="tag t-ok">${ic('check', 16)}Закрыта</span>`;

@@ -1,15 +1,16 @@
 // Расчёты «Амины»: без экрана и базы, их проверяют тесты (tests/calc.test.mjs).
 // Деньги: целые рубли. Даты: строки ГГГГ-ММ-ДД.
 
-export const LIMITS = { minPrice: 6000, minRest: 4000, maxPrice: 1000000 };
+export const LIMITS = { minPrice: 10000, maxPrice: 1000000 };
+
+// Наценка в месяц от остатка, проценты (ТЗ, Т-69).
+export const RATE = { withDown: 3, noDown: 4 };
 
 // Взнос по калькулятору заказчика: 25% цены, вниз до 100 ₽.
 export const autoDown = (cost) => Math.floor(cost / 400) * 100;
 
-// Срок по остатку. Меньше предела файла: null.
-// В файле последняя строка до 200 000 ₽. Выше тот же срок, пока заказчик не ответит (ТЗ, В-14).
+// Срок, который приложение подставляет само, по остатку. Человек меняет его от 3 до 12 месяцев.
 export function autoMonths(rest) {
-  if (rest < LIMITS.minRest) return null;
   if (rest < 10500) return 4;
   if (rest < 15000) return 5;
   if (rest <= 37500) return 6;
@@ -17,13 +18,9 @@ export function autoMonths(rest) {
   return 8;
 }
 
-// Платёж в месяц: остаток / срок + наценка (5⅓%, с 37 500 ₽ 4%), вверх до 50 ₽.
+// Платёж в месяц: остаток / срок + наценка, вверх до 50 ₽.
 // Считаем дробью из целых чисел, чтобы округление не ошибалось.
-export function autoMonthly(rest, months) {
-  return rest < 37500
-    ? Math.ceil((rest * (300 + 16 * months)) / (15000 * months)) * 50
-    : Math.ceil((rest * (100 + 4 * months)) / (5000 * months)) * 50;
-}
+export const autoMonthly = (rest, months, rate) => Math.ceil((rest * (100 + rate * months)) / (5000 * months)) * 50;
 
 // Полный расчёт. down и months можно не давать: тогда они по калькулятору.
 export function quote(cost, down = null, months = null) {
@@ -33,11 +30,11 @@ export function quote(cost, down = null, months = null) {
   const d = down === null ? autoDown(cost) : down;
   if (d >= cost) return { ok: false, why: 'down' };
   const rest = cost - d;
+  const rate = d > 0 ? RATE.withDown : RATE.noDown;
   const m = months === null ? autoMonths(rest) : months;
-  if (!m) return { ok: false, why: 'low' };
-  const monthly = autoMonthly(rest, m);
+  const monthly = autoMonthly(rest, m, rate);
   const price = d + monthly * m;
-  return { ok: true, down: d, months: m, monthly, price, income: price - cost, perMonth: Math.round((price - cost) / m) };
+  return { ok: true, down: d, months: m, rate, monthly, price, income: price - cost, perMonth: Math.round((price - cost) / m) };
 }
 
 const pad = (n) => String(n).padStart(2, '0');
@@ -62,36 +59,48 @@ export function monthlyOf(deal) {
   return Number.isInteger(even) ? even : Math.min(rest, Math.ceil(even / 50) * 50);
 }
 
-// График сделки. Деньги закрывают месяцы по порядку (ТЗ, «Временные решения»).
-// state: paid, part, late, next, wait.
+// График сделки (ТЗ, Т-25). state: paid, short, part, late, next, wait.
+// Деньги закрывают месяцы по порядку. Принёс меньше, и срок месяца прошёл: недостача (moved) уходит в общий остаток,
+// её ждём вместе с последним платежом. Просрочка: за месяц не принёс ничего (остаток прошлого платежа не в счёт).
 export function schedule(deal, today) {
   const monthly = monthlyOf(deal);
   let rest = Math.max(0, deal.price - deal.down);
-  const pays = [...(deal.pays || [])].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
-  let i = 0;
-  let have = pays.length ? pays[0].sum : 0;
-  let nextFound = false;
   const rows = [];
   for (let n = 1; n <= deal.months; n++) {
     const sum = n === deal.months ? rest : Math.min(monthly, rest);
     rest -= sum;
-    let paid = 0;
-    let paidDate = null;
-    while (paid < sum && i < pays.length) {
-      const take = Math.min(sum - paid, have);
-      paid += take;
-      have -= take;
-      if (take > 0) paidDate = pays[i].date;
-      if (have === 0) { i++; have = i < pays.length ? pays[i].sum : 0; }
-    }
-    const due = addMonths(deal.date, n);
-    let state;
-    if (paid >= sum) state = 'paid';
-    else if (due < today) state = 'late';
-    else if (!nextFound) { state = paid > 0 ? 'part' : 'next'; nextFound = true; } else state = 'wait';
-    rows.push({ n, due, sum, paid, left: sum - paid, paidDate, state });
+    rows.push({ n, due: addMonths(deal.date, n), sum, paid: 0, moved: 0, paidDate: null, own: false });
   }
-  return rows;
+  const last = rows[rows.length - 1];
+  const need = (r) => r.sum - r.paid - r.moved;
+  const moved = () => rows.reduce((s, r) => s + r.moved, 0);
+  const settle = (date) => { for (const r of rows) if (r !== last && r.own && r.due < date) r.moved = r.sum - r.paid; };
+  const pays = [...(deal.pays || [])].sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : 0));
+  for (const p of pays) {
+    settle(p.date);
+    let have = p.sum;
+    const give = (r, max) => { const t = Math.min(have, max); if (t > 0) { r.paid += t; have -= t; r.paidDate = p.date; } return t; };
+    const cover = () => { for (const r of rows) if (r.moved) r.moved -= give(r, r.moved); };
+    const first = rows.find((r) => need(r) > 0);
+    // Ровно недостача: человек её и вернул. Иначе сначала месяц по очереди и все наступившие, потом недостача, потом вперёд.
+    if (moved() === have && !(first && need(first) === have)) cover();
+    if (first && have) { give(first, need(first)); first.own = true; }
+    for (const r of rows) if (have && r.due <= p.date) give(r, need(r));
+    cover();
+    for (const r of rows) give(r, need(r));
+  }
+  settle(today);
+  const extra = moved();
+  let nextFound = false;
+  return rows.map(({ own, ...r }) => {
+    const add = r.n === last.n ? extra : 0;
+    const left = r.sum - r.paid - r.moved + add;
+    let state;
+    if (left === 0) state = r.moved ? 'short' : 'paid';
+    else if (r.due < today) state = 'late';
+    else if (!nextFound) { state = r.paid > 0 ? 'part' : 'next'; nextFound = true; } else state = 'wait';
+    return { ...r, extra: add, left, state };
+  });
 }
 
 // Сводка одной сделки: сколько внёс, сколько осталось, что просрочено, что следующее.
@@ -100,11 +109,12 @@ export function status(deal, today) {
   const got = deal.down + (deal.pays || []).reduce((s, p) => s + p.sum, 0);
   const left = Math.max(0, deal.price - got);
   const late = rows.filter((r) => r.state === 'late');
-  const open = rows.find((r) => r.state !== 'paid') || null;
+  const open = rows.find((r) => r.left > 0) || null;
   return {
     rows, got, left, open,
     monthly: monthlyOf(deal),
     income: deal.price - deal.cost,
+    short: rows.reduce((s, r) => s + r.moved, 0),
     lateSum: late.reduce((s, r) => s + r.left, 0),
     lateDays: late.length ? daysBetween(late[0].due, today) : 0,
     kind: left === 0 ? 'done' : late.length ? 'late' : 'ok',

@@ -1,6 +1,6 @@
 // Итоги: деньги по месяцам, доход, листы, самые большие долги.
-import { totals, status } from '../calc.js?v=9e14828b';
-import { rub, esc, chart, withStatus, plural, empty } from '../ui.js?v=9e14828b';
+import { totals, status } from '../calc.js?v=4b0a98aa';
+import { rub, esc, chart, withStatus, plural, empty } from '../ui.js?v=4b0a98aa';
 
 export function totalsScreen(state, today, wide) {
   if (!state.deals.length) return `<header class="bar"><h1>Итоги</h1></header><div class="sheet full">${empty('Считать пока нечего', 'Итоги появятся после первой сделки.', '<a class="main" href="#/new">Новая сделка</a>')}</div>`;

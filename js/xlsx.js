@@ -1,6 +1,6 @@
 // Таблица Excel без чужих библиотек: файл .xlsx это zip из нескольких текстов.
-import { status, addMonths } from './calc.js?v=9e14828b';
-import { flow } from './cash.js?v=9e14828b';
+import { status, addMonths } from './calc.js?v=4b0a98aa';
+import { flow } from './cash.js?v=4b0a98aa';
 
 const enc = new TextEncoder();
 const TABLE = Array.from({ length: 256 }, (_, n) => { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; return c >>> 0; });
