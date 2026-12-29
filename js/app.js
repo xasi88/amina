@@ -1,12 +1,12 @@
 // Экран калькулятора: поля, режимы, кнопки. Расчёт в calc.js.
-import { CONFIG } from './config.js?v=c8e006bb';
-import { standard, individual } from './calc.js?v=c8e006bb';
-import { num, rub, term, monthsWord, parse, reason, clientText } from './text.js?v=c8e006bb';
-import { cardEvents } from './card.js?v=c8e006bb';
-import { drags } from './drag.js?v=c8e006bb';
-import { load, save } from './store.js?v=c8e006bb';
-import { newDeal } from './router.js?v=c8e006bb';
-import { applyTheme } from './prefs.js?v=c8e006bb';
+import { CONFIG } from './config.js?v=e2fb058b';
+import { standard, individual } from './calc.js?v=e2fb058b';
+import { num, rub, term, monthsWord, parse, reason, clientText, waLink } from './text.js?v=e2fb058b';
+import { cardEvents } from './card.js?v=e2fb058b';
+import { drags } from './drag.js?v=e2fb058b';
+import { load, save } from './store.js?v=e2fb058b';
+import { newDeal } from './router.js?v=e2fb058b';
+import { applyTheme } from './prefs.js?v=e2fb058b';
 
 const $ = (s) => document.querySelector(s);
 const START = { mode: 'standard', price: '50000', down: '', months: '', own: false };
@@ -106,7 +106,7 @@ function draw() {
   for (const id of ['copy', 'shot', 'send', 'new']) $('#' + id).disabled = !r.ok || (id === 'new' && r.rest === 0);
   const wa = $('#wa');
   wa.setAttribute('aria-disabled', !r.ok);
-  if (r.ok) wa.href = 'https://wa.me/?text=' + encodeURIComponent(clientText(r)); else wa.removeAttribute('href');
+  if (r.ok) wa.href = waLink('', clientText(r)); else wa.removeAttribute('href');
   save(s);
 }
 
